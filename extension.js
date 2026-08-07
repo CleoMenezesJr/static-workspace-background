@@ -17,6 +17,31 @@ import St from 'gi://St';
 
 import { computeBounceParams } from './bounce.js';
 
+// While a scale ease runs, scale_x is a frame of it, not where the actor rests. Saving the
+// frame and putting it back at the end freezes the window mid-stretch, and zeroing the scale
+// below kills the ease that would have finished the job. So save the destination instead.
+function _restingScale(actor) {
+  const settled = (property, current) => {
+    const interval = actor.get_transition(property)?.get_interval();
+    if (!interval)
+      return current;
+
+    try {
+      const final = interval.peek_final_value();
+      const value = typeof final === 'number' ? final : final?.deepUnpack?.();
+      return Number.isFinite(value) ? value : 1;
+    } catch (e) {
+      console.log(`[static-workspace-background] no final value for ${property}: ${e.message}`);
+      return 1;
+    }
+  };
+
+  return {
+    scaleX: settled('scale-x', actor.scale_x),
+    scaleY: settled('scale-y', actor.scale_y),
+  };
+}
+
 // Signs follow MonitorGroup's progress setter, so overshoot matches the
 // slide direction.
 function _bounceTranslation(group, overshoot) {
@@ -58,7 +83,8 @@ export default class Extension {
         if (mw?.get_monitor() === monitor.index) {
           const effects = actor.get_effects() ?? [];
           effects.forEach(e => actor.remove_effect(e));
-          this._hiddenWindows.push({actor, scaleX: actor.scale_x, scaleY: actor.scale_y, effects});
+          const {scaleX, scaleY} = _restingScale(actor);
+          this._hiddenWindows.push({actor, scaleX, scaleY, effects});
           actor.scale_x = 0;
           actor.scale_y = 0;
         }
