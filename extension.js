@@ -20,7 +20,12 @@ import { computeBounceParams } from './bounce.js';
 // While a scale ease runs, scale_x is a frame of it, not where the actor rests. Saving the
 // frame and putting it back at the end freezes the window mid-stretch, and zeroing the scale
 // below kills the ease that would have finished the job. So save the destination instead.
+// _mapWindow writes 0.01/0.05 directly then awaits the overview before easing to 1, so a
+// switch firing in that gap sees no transition yet; treat a pending map as resting at 1.
 function _restingScale(actor) {
+  if (Main.wm?._mapping?.has(actor))
+    return {scaleX: 1, scaleY: 1};
+
   const settled = (property, current) => {
     const interval = actor.get_transition(property)?.get_interval();
     if (!interval)
