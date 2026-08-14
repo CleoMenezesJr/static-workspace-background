@@ -26,9 +26,8 @@ function _createStaticBackground(monitor) {
     monitorIndex: monitor.index,
     controlPosition: false,
   });
-  container.connect('destroy', () => bgManager.destroy());
 
-  return container;
+  return {container, bgManager};
 }
 
 function _bounceTranslation(group, overshoot) {
@@ -62,10 +61,12 @@ export default class Extension {
       });
 
       // Clones slide over _container and sticky group.
-      this.insert_child_below(_createStaticBackground(monitor), null);
+      const {container, bgManager} = _createStaticBackground(monitor);
+      this.insert_child_below(container, null);
 
       this.connect('destroy', () => {
         _groupsActive--;
+        bgManager.destroy();
       });
 
       _groupsActive++;
