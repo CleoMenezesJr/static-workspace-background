@@ -17,6 +17,7 @@ import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import { computeBounceParams } from './bounce.js';
+import { Extension as GnomeExtension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
 function _createStaticBackground(monitor) {
   const container = new Meta.BackgroundGroup();
@@ -44,10 +45,10 @@ let _origEaseProperty = null;
 let _groupsActive = 0;
 let _childAddedId = null;
 
-export default class Extension {
+export default class Extension extends GnomeExtension {
   enable() {
     if (_origMonitorInit) return;
-
+    const settings = this.getSettings();
     _origMonitorInit = WorkspaceAnimation.MonitorGroup.prototype._init;
 
     WorkspaceAnimation.MonitorGroup.prototype._init = function(monitor, workspaceIndices, movingWindow) {
@@ -77,7 +78,7 @@ export default class Extension {
       const reducedMotion = St.Settings.get().reducedMotion;
       const reduce = St.ReducedMotion?.REDUCE !== undefined &&
         reducedMotion === St.ReducedMotion.REDUCE;
-      const bounce = !reduce && property === 'progress'
+      const bounce = settings.get_boolean('enable-bounce') && !reduce && property === 'progress'
         ? computeBounceParams({
             duration: params.duration,
             target: value,

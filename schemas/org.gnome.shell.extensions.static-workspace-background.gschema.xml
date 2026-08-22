@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+    <schema
+        id="org.gnome.shell.extensions.static-workspace-background"
+        path="/org/gnome/shell/extensions/static-workspace-background/">
+
+        <key name="enable-bounce" type="b">
+            <default>false</default>
+            <summary>Enable bounce animation</summary>
+            <description>
+                Add a bounce effect when switching workspaces.
+            </description>
+        </key>
+
+    </schema>
+</schemalist>

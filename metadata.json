@@ -10,5 +10,6 @@
     "kofi": "cleomenezesjr",
     "paypal": "CleoMenezesJr"
   },
-  "version-name": "51.0"
+  "version-name": "51.0",
+  "settings-schema": "org.gnome.shell.extensions.static-workspace-background"
 }
