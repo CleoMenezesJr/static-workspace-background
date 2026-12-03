@@ -1,5 +1,5 @@
 /*
- * Static Workspace Background extension for GNOME Shell 48+
+ * Static Workspace Background extension for GNOME Shell 51+
  * Copyright 2026 Cleo Menezes Jr.
  *
  * Inspired by V-Shell
@@ -72,12 +72,9 @@ export default class Extension {
       _groupsActive++;
     };
 
-    // Shell 51+ supports St.ReducedMotion.
     _origEaseProperty = WorkspaceAnimation.MonitorGroup.prototype.ease_property;
     WorkspaceAnimation.MonitorGroup.prototype.ease_property = function(property, value, params = {}) {
-      const reducedMotion = St.Settings.get().reducedMotion;
-      const reduce = St.ReducedMotion?.REDUCE !== undefined &&
-        reducedMotion === St.ReducedMotion.REDUCE;
+      const reduce = St.Settings.get().reducedMotion === St.ReducedMotion.REDUCE;
       const bounce = !reduce && property === 'progress'
         ? computeBounceParams({
             duration: params.duration,
